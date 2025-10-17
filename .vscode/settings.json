@@ -1,0 +1,66 @@
+{
+    "editor.language": "pt-BR",
+    "spell-checker.language": "pt-BR",
+    "cSpell.language": "pt-BR",
+    "cSpell.enabled": true,
+    "cSpell.locale": "pt-BR",
+    "cSpell.languageSettings": [
+        {
+            "languageId": "latex",
+            "locale": "pt-BR"
+        },
+        {
+            "languageId": "plaintext", 
+            "locale": "pt-BR"
+        }
+    ],
+    "cSpell.enableFiletypes": [
+        "latex",
+        "plaintext",
+        "markdown"
+    ],
+    "cSpell.import": [
+        "./.vscode/cspell.json"
+    ],
+    "files.associations": {
+        "*.tex": "latex"
+    },
+    "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.latex.recipe.default": "xelatex",
+    "latex-workshop.latex.recipes": [
+        {
+            "name": "xelatex",
+            "tools": [
+                "xelatex"
+            ]
+        },
+        {
+            "name": "xelatex -> bibtex -> xelatex*2",
+            "tools": [
+                "xelatex",
+                "bibtex",
+                "xelatex",
+                "xelatex"
+            ]
+        }
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "xelatex",
+            "command": "xelatex",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "%DOC%"
+            ]
+        },
+        {
+            "name": "bibtex",
+            "command": "bibtex",
+            "args": [
+                "%DOCFILE%"
+            ]
+        }
+    ]
+}

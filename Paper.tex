@@ -1,0 +1,83 @@
+\documentclass[portuguese]{styles/sbc2025}%
+
+\usepackage[misc,geometry]{ifsym} 
+
+\usepackage{styles/aas_macros}
+\usepackage[bottom]{footmisc}
+\usepackage{tabularray}
+\usepackage{afterpage}
+\usepackage{url}
+\usepackage{pifont}
+
+\setcitestyle{square}
+
+\definecolor{engtitle}{rgb}{0.5,0.5,0.5}
+\definecolor{orcidlogo}{rgb}{0.37,0.48,0.13}
+\definecolor{unilogo}{rgb}{0.16, 0.26, 0.58}
+\definecolor{maillogo}{rgb}{0.58, 0.16, 0.26}
+\definecolor{darkblue}{rgb}{0.0,0.0,0.0}
+\hypersetup{colorlinks,breaklinks,
+            linkcolor=darkblue,urlcolor=darkblue,
+            anchorcolor=darkblue,citecolor=darkblue}
+
+\jid{REIC}
+\jtitle{Revista Eletrônica de Iniciação Científica em Computação, 202X, XX:1}
+\issn{1519-8219}
+\doi{10.5753/reic.202X.XXXXXX}
+\copyrightstatement{This work is licensed under a Creative Commons Attribution 4.0 International License}
+\jyear{202X}
+
+\category{Artigo de Pesquisa/Research Paper}
+\title[Meu Artigo Científico]{Título do Meu Artigo Científico}
+\engtitle{\textcolor{engtitle}{My Scientific Article Title}}
+
+\author[Pereira et al. 202X]{
+\affil{\textbf{Seu Nome}~\orcidlink{0000-0000-0000-0000}~\textcolor{blue}{\faEnvelopeO}~~[{Universidade Federal de São João del-Rei}~|\href{mailto:seu.email@ufsj.edu.br}{~{\textit{seu.email@ufsj.edu.br}}}~]}
+}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\maketitle
+
+\begin{mail}
+Universidade Federal de São João del-Rei, Campus Alto Paraopeba, Ouro Branco, MG, Brasil.
+\end{mail}
+
+\begin{abstract-pt}
+Este é um exemplo de resumo em português para um artigo científico. O resumo deve conter entre 500 e 750 palavras e descrever de forma concisa o objetivo, metodologia, resultados e conclusões do trabalho. Este template utiliza a classe sbc2025 da Sociedade Brasileira de Computação para formatação de artigos científicos.
+\end{abstract-pt}
+
+\begin{abstract-en}
+This is an example of an abstract in English for a scientific article. The abstract should contain between 500 and 750 words and concisely describe the objective, methodology, results and conclusions of the work. This template uses the sbc2025 class from the Brazilian Computer Society for formatting scientific articles.
+\end{abstract-en}
+
+\begin{pchaves}
+Aprendizado de Máquina, Template LaTeX, SBC, Formatação
+\end{pchaves}
+
+\begin{keywords}
+Machine Learning, LaTeX Template, SBC, Formatting
+\end{keywords}
+
+\begin{dates}
+\noindent{\sffamily\textbf{Recebido/Received:}} DD Month YYYY~~~$\bullet$~~~
+{\sffamily\textbf{Aceito/Accepted:}} DD Month YYYY~~~$\bullet$~~~
+{\sffamily\textbf{Publicado/Published:}} DD Month YYYY
+\end{dates}
+
+\end{frontmatter}
+
+% Incluir seções do artigo
+\input{sections/introducao}
+\input{sections/metodologia}
+\input{sections/resultados}
+\input{sections/discussao}
+\input{sections/conclusao}
+\input{sections/declaracoes}
+
+\bibliographystyle{styles/apalike-sol}
+\bibliography{bibliography/refs}
+
+\end{document}

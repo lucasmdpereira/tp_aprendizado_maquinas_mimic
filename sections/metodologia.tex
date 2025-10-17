@@ -1,0 +1,55 @@
+\section{Metodologia}
+\label{sec:metodologia}
+
+A metodologia empregada neste trabalho está dividida em três fases principais, (1) extração e preparação dos dados, (2) análise e estratificação da base, e (3) desenvolvimento e avaliação dos modelos preditivos.
+
+\subsection{Extração e preparação dos dados}
+\label{sec:extracao}
+
+O conjunto de dados utilizado, denominado \textit{first\_day\_vitalsign.csv}, foi gerado a partir do banco de dados relacional \textit{MIMIC-IV} utilizando o Repositório de Códigos \textit{MIMIC} do \textit{MIT}. A extração foi realizada através dos \textit{scripts} localizados no diretório \texttt{.../concepts/first\_day/}\footnote{\url{https://github.com/MIT-LCP/mimic-code/tree/main/mimic-iv/concepts/first_day}} do repositório do MIT-LCP. Esses \textit{scripts} são responsáveis por processar as tabelas brutas de eventos (e.g., \texttt{chartevents}) e agregar as medições de sinais vitais. A consulta filtra todos os eventos relevantes nas primeiras 24 horas de cada internação (\texttt{stay\_id}) na UTI, calculando os valores mínimo, máximo e médio para cada parâmetro fisiológico. O resultado final é uma tabela consolidada para a pesquisa, que contém 73.182 internações com 30 parâmetros fisiológicos e demográficos.
+
+\subsubsection{Análise e estratificação da base}
+\label{sec:estratificacao}
+
+A análise exploratória e de estratificação do conjunto de dados foi feita com foco na coluna \texttt{hospital\_expire\_flag} (Mortalidade Intrahospitalar). Esse coluna é o desfecho de nossa aplicação.
+
+\begin{itemize}
+    \item \textbf{Variáveis de Interesse}: Foram consideradas variáveis demográficas (\texttt{age}, \texttt{gender}, \texttt{race}) e todos os sinais vitais do primeiro dia (\texttt{heart\_rate}, \texttt{sbp}, \texttt{dbp}, \texttt{mbp}, \texttt{resp\_rate}, \texttt{temperature}, \texttt{spo2}, \texttt{glucose}), cada um representado por três estatísticas de agregação (min, max, mean).
+    
+    \item \textbf{Desbalanceamento de Classes}: A análise de estratificação revelou um desequilíbrio significativo, com aproximadamente 80\% dos pacientes sobrevivendo (classe 1) e 20\% evoluindo a óbito (classe 2). Esta razão de 4:1 exige a aplicação de técnicas específicas de balanceamento para evitar que os modelos preditivos sejam enviesados em favor da classe majoritária (sobrevivência).
+\end{itemize}
+
+\textbf{Balanceamento de Classes}: Para abordar o desbalanceamento, a técnica \textit{SMOTE} (\textit{Synthetic Minority Over-sampling Technique}) foi aplicada para gerar instâncias sintéticas da classe minoritária (mortalidade, classe 2), resultando em um conjunto de treinamento balanceado para os modelos.
+
+\subsection{Desenvolvimento e avaliação dos modelos preditivos}
+\label{sec:modelos}
+
+Para o problema de classificação binária de mortalidade, foram selecionados quatro algoritmos de \textit{Machine Learning}: \textit{Random Forest} (RF), \textit{XGBoost}, \textit{Naïve Bayes} e \textit{Árvore de Decisão}
+
+\subsubsection{Modelos de Machine Learning Aplicados}
+\label{sec:algoritmos}
+
+\begin{itemize}
+    \item \textbf{\textit{Random Forest} (RF)}: Um modelo de \textit{ensemble} baseado em árvores de decisão. É robusto a \textit{overfitting} e eficaz para bases de dados com alta dimensionalidade, servindo como uma linha de base de alto desempenho.
+    
+    \item \textbf{\textit{XGBoost}} (\textit{eXtreme Gradient Boosting}): Um algoritmo de \textit{boosting} amplamente reconhecido por sua precisão de ponta em problemas de classificação, sendo ideal para explorar a capacidade máxima de predição do \textit{dataset}.
+    
+    \item \textbf{\textit{Naïve Bayes}}: Um classificador probabilístico simples baseado no Teorema de \textit{Bayes}. Sua eficiência computacional e suposições fortes (independência entre \textit{features}) o tornam um bom candidato para avaliar a importância das \textit{features} de forma isolada.
+    
+    \item \textbf{\textit{Árvore de Decisão}} (\textit{Decision Tree}): Um modelo de interpretabilidade nativa que facilita a visualização das regras de decisão. É útil para identificar rapidamente os parâmetros fisiológicos mais relevantes.
+\end{itemize}
+
+\subsubsection{Métricas de Avaliação}
+\label{sec:metricas}
+
+A avaliação do desempenho de cada modelo foi realizada utilizando métricas padronizadas, com especial atenção à capacidade de detecção da classe minoritária (Mortalidade, Classe 1):
+
+\begin{itemize}
+    \item \textbf{AUC} (\textit{Area Under the Curve}): Métrica primária para avaliar a capacidade de discriminação do modelo entre as classes.
+    
+    \item \textbf{Recall (Sensibilidade)}: A proporção de pacientes que faleceram e foram corretamente detectados (Verdadeiros Positivos). Esta métrica é prioritária em contextos clínicos para minimizar Falsos Negativos.
+    
+    \item \textbf{Precisão} (\textit{Precision}): A proporção de pacientes preditos como falecidos que de fato faleceram.
+    
+    \item \textbf{F1-Score}: A média harmônica entre Precisão e Recall, oferecendo uma métrica de equilíbrio entre as duas.
+\end{itemize}
