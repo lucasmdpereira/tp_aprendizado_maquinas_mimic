@@ -1,5 +1,131 @@
 \section{Resultados}
+\label{sec:resultados}
 
-Mussum Ipsum, cacilds vidis litro abertis. Posuere libero varius. Nullam a nisl ut ante blandit hendrerit. Aenean sit amet nisi. Bota 1 metro de cachacis aí pra viagem! Paisis, filhis, espiritis santis. Negão é teu passadis, eu sou faxa pretis.
+A seção de Resultados apresenta o desempenho dos quatro modelos de \textit{Machine Learning} no conjunto de testes estratificado. Em um contexto clínico de predição de mortalidade, o foco primordial da avaliação recai sobre o \textit{Recall} (Sensibilidade) da Classe Minoritária (Mortalidade, Classe 1), visando minimizar os Falsos Negativos, que representam a falha em identificar um paciente de alto risco. Todos os modelos foram avaliados com os parâmetros otimizados e o conjunto de treinamento balanceado (ou penalizado nativamente).
 
-Cevadis im ampola pa arma uma pindureta. Bota 1 metro de cachacis aí pra viagem! Copo furadis é disculpa de bebadis, arcu quam euismod magna. Per aumento de cachacis, eu reclamis
+\subsection{Comparação de Desempenho Global (\textit{Threshold} 0.5)}
+\label{sec:comparacao_global}
+
+Inicialmente, comparamos o desempenho dos modelos utilizando o \textit{threshold} de classificação padrão de 0.5. O desempenho global é sumarizado na Tabela 1. Todos os resultados apresentados referem-se à classe minoritária (Mortalidade, Classe 1).
+
+\begin{table}[!ht]
+    \centering
+    \caption{Tabela 1: Desempenho Comparativo dos Modelos no Conjunto de Testes (\textit{Threshold} 0.5)}
+    \label{tab:resultados_gerais}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Modelo} & \textbf{AUC-ROC} & \textbf{Recall} & \textbf{Precisão} & \textbf{F1-Score} \\
+        \hline
+        \textbf{GNB} & 0.757 & \textbf{0.879} & 0.151 & 0.257 \\
+        \hline
+        \textbf{Arv. Dec.} & 0.729 & 0.549 & 0.238 & 0.332 \\
+        \hline
+        \textbf{LightGBM} & \textbf{0.814} & 0.620 & 0.291 & 0.396 \\
+        \hline
+        \textbf{RF} & 0.806 & 0.372 & \textbf{0.425} & \textbf{0.397} \\
+        \hline
+    \end{tabular}
+    \caption*{Nota: GNB: Naïve Bayes Gaussiano. RF: Random Forest. Arv. Dec.: Árvore de Decisão.}
+\end{table}
+Os resultados indicam que o Naïve Bayes Gaussiano alcançou o maior \textit{Recall} (0.879), evidenciando sua capacidade de identificar a maioria dos pacientes que evoluíram a óbito. No entanto, essa alta sensibilidade vem acompanhada de uma baixa \textit{Precisão} (0.151), indicando um número significativo de Falsos Positivos. O LightGBM destacou-se como o modelo com a melhor capacidade de discriminação geral, apresentando a maior AUC-ROC (0.814) e um equilíbrio razoável entre \textit{Recall} (0.620) e \textit{Precisão} (0.291). O \textit{Random Forest} obteve a melhor \textit{Precisão} (0.425), mas com um \textit{Recall} mais baixo (0.372), sugerindo que, embora seja eficaz em prever corretamente os casos de mortalidade, falha em identificar uma parcela significativa desses casos. Por fim, o modelo de Árvore de Decisão apresentou desempenho intermediário, com um \textit{Recall} de 0.549 e uma \textit{Precisão} de 0.238.
+
+\subsection{Análise do Desempenho e Interpretabilidade}
+\label{sec:interpretabilidade}
+
+Para suportar a interpretação clínica, apresentamos a importância das variáveis nos dois melhores modelos que oferecem essa capacidade de \textit{ensemble}. As Tabelas 2 e 3 detalham o ranking de \textit{features} com maior impacto na predição.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Tabela 2: Top 10 Variáveis Mais Importantes (LightGBM)}
+    \label{tab:lgbm_importance}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Atributo} & \textbf{Importância (Score)} \\
+        \hline
+        temperature\_mean & 1664 \\
+        \hline
+        resp\_rate\_mean & 1302 \\
+        \hline
+        spo2\_mean & 1248 \\
+        \hline
+        heart\_rate\_mean & 1235 \\
+        \hline
+        glucose\_mean & 1163 \\
+        \hline
+        sbp\_mean & 1159 \\
+        \hline
+        glucose\_min & 1152 \\
+        \hline
+        dbp\_mean & 1121 \\
+        \hline
+        glucose\_max & 1058 \\
+        \hline
+        sbp\_max & 947 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Tabela 3: Top 10 Variáveis Mais Importantes (RF)}
+    \label{tab:rf_importance}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Atributo} & \textbf{Importância (Score)} \\
+        \hline
+        resp\_rate\_mean & 1154 \\
+        \hline
+        heart\_rate\_mean & 864 \\
+        \hline
+        temperature\_mean & 821 \\
+        \hline
+        sbp\_min & 753 \\
+        \hline
+        sbp\_mean & 684 \\
+        \hline
+        spo2\_mean & 631 \\
+        \hline
+        spo2\_min & 617 \\
+        \hline
+        mbp\_min & 534 \\
+        \hline
+        glucose\_mean & 530 \\
+        \hline
+        glucose\_min & 521 \\
+        \hline
+    \end{tabular}
+\end{table}
+As análises de importância das variáveis revelam que os sinais vitais relacionados à função respiratória (\texttt{resp\_rate\_mean}, \texttt{spo2\_mean}) e à temperatura corporal (\texttt{temperature\_mean}) são consistentemente os mais influentes na predição de mortalidade em ambos os modelos. A frequência cardíaca média (\texttt{heart\_rate\_mean}) também se destaca como um indicador crucial. Esses achados corroboram a literatura médica, que associa alterações nesses parâmetros fisiológicos a prognósticos adversos em pacientes críticos [referência]. 
+\subsection{Otimização para Contexto Clínico: Maximizando o Recall}
+\label{sec:otimizacao_recall}
+
+Considerando o \textit{Recall} como a métrica de maior peso clínico, realizamos um ajuste fino do \textit{threshold} de classificação para cada modelo, identificando o ponto que maximiza a sensibilidade (ou o F1-Score mais próximo do \textit{Recall} máximo). A Tabela 4 resume o melhor \textit{trade-off} encontrado para cada algoritmo.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Tabela 4: Otimização do Threshold para o Melhor Recall na Classe 1}
+    \label{tab:melhor_recall}
+    % Usando p{} na primeira coluna (2cm) e cabeçalhos abreviados para caber na meia-página.
+    \begin{tabular}{|p{2cm}|c|c|c|c|} 
+        \hline
+        \textbf{Modelo} & \textbf{Thr.} & \textbf{Recall} & \textbf{Prec.} & \textbf{F1-Score} \\
+        \hline
+        \textbf{GNB} & \textbf{0.30} & \textbf{0.917} & 0.141 & 0.245 \\
+        \hline
+        \textbf{Arv. Dec.} & \textbf{0.30} & 0.891 & 0.151 & 0.258 \\
+        \hline
+        \textbf{RF} & \textbf{0.30} & 0.717 & 0.247 & 0.368 \\
+        \hline
+        \textbf{LightGBM} & \textbf{0.30} & 0.845 & 0.208 & 0.334 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Após ajustes no \textit{threshold}, variando entre 0.3 a 0.9, todos os modelos foram calibrados para maximizar o \textit{Recall} da Classe 1 (Mortalidade). Esse novo valor de parâmetro para os modelos resultou em melhorias significativas na sensibilidade (Recall) para todos os algoritmos, porém com um aumento correspondente nos Falsos Positivos e perda de Precisão.
+
+O Naïve Bayes Gaussiano (GNB) demonstrou o maior potencial de alerta, atingindo um \textit{Recall} de 0.917, o que implica que mais de 91\% dos óbitos reais foram detectados. Contudo, essa alta sensibilidade foi acompanhada de uma \textit{Precisão} baixa (0.141), indicando uma elevada taxa de Falsos Positivos (alarmes desnecessários).
+
+O LightGBM e a Árvore de Decisão também apresentaram alto desempenho na sensibilidade. O LightGBM alcançou um \textit{Recall} robusto de 0.845, com a \textit{Precisão} caindo para 0.208. Já a Árvore de Decisão atingiu um \textit{Recall} de 0.891, com \textit{Precisão} de 0.151.
+
+Entre os modelos \textit{ensemble}, o \textit{Random Forest} mostrou o ganho mais modesto em \textit{Recall} (0.717), mas manteve a melhor \textit{Precisão} após o ajuste (0.247), demonstrando um \textit{trade-off} mais equilibrado entre Falsos Negativos e Falsos Positivos.
+\bigskip

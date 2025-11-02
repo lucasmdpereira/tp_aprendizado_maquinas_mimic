@@ -1,6 +1,7 @@
 \documentclass[portuguese]{styles/sbc2025}%
 
-\usepackage[misc,geometry]{ifsym} 
+\usepackage[misc,geometry]{ifsym}
+\usepackage[utf8]{inputenc} 
 
 \usepackage{styles/aas_macros}
 \usepackage[bottom]{footmisc}
@@ -8,8 +9,16 @@
 \usepackage{afterpage}
 \usepackage{url}
 \usepackage{pifont}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{subcaption}
 
 \setcitestyle{square}
+
+% Corrigir aviso de headheight
+\setlength{\headheight}{49.40002pt}
+\addtolength{\topmargin}{-12.5pt}
 
 \definecolor{engtitle}{rgb}{0.5,0.5,0.5}
 \definecolor{orcidlogo}{rgb}{0.37,0.48,0.13}
@@ -20,19 +29,14 @@
             linkcolor=darkblue,urlcolor=darkblue,
             anchorcolor=darkblue,citecolor=darkblue}
 
-\jid{REIC}
-\jtitle{Revista Eletrônica de Iniciação Científica em Computação, 202X, XX:1}
-\issn{1519-8219}
-\doi{10.5753/reic.202X.XXXXXX}
-\copyrightstatement{This work is licensed under a Creative Commons Attribution 4.0 International License}
-\jyear{202X}
+\category{Trabalho Prático | Aprendizado de máquinas}
+\title[Predição de Mortalidade em UTI]{Predição de Mortalidade em Unidades de Terapia Intensiva utilizando Sinais Vitais do Primeiro Dia: Uma Análise Comparativa de Modelos de Machine Learning}
+\engtitle{\textcolor{engtitle}{ICU Mortality Prediction using First-Day Vital Signs: A Comparative Analysis of Machine Learning Models}}
 
-\category{Artigo de Pesquisa/Research Paper}
-\title[Meu Artigo Científico]{Título do Meu Artigo Científico}
-\engtitle{\textcolor{engtitle}{My Scientific Article Title}}
-
-\author[Pereira et al. 202X]{
-\affil{\textbf{Seu Nome}~\orcidlink{0000-0000-0000-0000}~\textcolor{blue}{\faEnvelopeO}~~[{Universidade Federal de São João del-Rei}~|\href{mailto:seu.email@ufsj.edu.br}{~{\textit{seu.email@ufsj.edu.br}}}~]}
+\author[]{
+\affil{\textbf{André Luis de Oliveira}~~[{Universidade Federal de São João del-Rei, Campus Tancredo Neves (CETAN)}~]}
+\affil{\textbf{Eliázaro Augusto Ferreira}~~[{Universidade Federal de São João del-Rei, Campus Tancredo Neves (CETAN)}~]}
+\affil{\textbf{Lucas Marcos Diniz Pereira}~~[{Universidade Federal de São João del-Rei, Campus Tancredo Neves (CETAN)}~]}
 }
 
 \begin{document}
@@ -42,23 +46,23 @@
 \maketitle
 
 \begin{mail}
-Universidade Federal de São João del-Rei, Campus Alto Paraopeba, Ouro Branco, MG, Brasil.
+Universidade Federal de São João del-Rei, Campus Tancredo Neves (CETAN), Rodovia 494, s/n - Bairro Colônia do Bengo, São João del-Rei, MG, Brasil.
 \end{mail}
 
 \begin{abstract-pt}
-Este é um exemplo de resumo em português para um artigo científico. O resumo deve conter entre 500 e 750 palavras e descrever de forma concisa o objetivo, metodologia, resultados e conclusões do trabalho. Este template utiliza a classe sbc2025 da Sociedade Brasileira de Computação para formatação de artigos científicos.
+As Unidades de Terapia Intensiva (UTIs) representam ambientes de alta complexidade onde a identificação precoce de pacientes com alto risco de mortalidade é fundamental para a tomada de decisões clínicas. Este trabalho apresenta uma análise comparativa de modelos de Machine Learning para predição de mortalidade intrahospitalar utilizando dados coletados nas primeiras 24 horas de internação na UTI. O estudo utiliza dados da base MIMIC-IV, processados através do Repositório de Códigos MIMIC do MIT, resultando em um conjunto inicial de 73.181 internações com 161 variáveis. Após análise de valores ausentes e seleção de features baseada em critério de completude (até 10\% de valores nulos), o conjunto final consolidou 64.922 internações com 56 variáveis preditoras, incluindo sinais vitais, parâmetros de gasometria arterial, exames laboratoriais, escala de coma de Glasgow, escore SOFA, terapia de substituição renal e débito urinário. Foram aplicados quatro algoritmos de classificação: Random Forest, LightGBM, Naïve Bayes Gaussiano e Árvore de Decisão, utilizando técnicas de balanceamento de classes (SMOTE e ponderação de custos) para lidar com o desbalanceamento natural dos dados (80\% sobrevivência, 20\% mortalidade). Os modelos foram otimizados através de Randomized Search com divisão holdout 80/20, sendo avaliados por métricas de AUC-ROC, Recall, Precisão e F1-Score, com ênfase especial no Recall para minimizar falsos negativos. Os resultados demonstram que o Naïve Bayes Gaussiano alcançou o maior Recall (0.879), enquanto o LightGBM apresentou a melhor capacidade de discriminação geral (AUC-ROC: 0.814). Após otimização do threshold para maximizar a sensibilidade, o Naïve Bayes atingiu 91.7\% de Recall, evidenciando seu potencial para sistemas de alerta clínico. As análises de importância das variáveis revelaram que sinais vitais relacionados à função respiratória, temperatura corporal e frequência cardíaca são os preditores mais relevantes. Os resultados sugerem que modelos de Machine Learning podem ser eficazes para predição de mortalidade em UTI, oferecendo ferramentas valiosas para apoio à decisão clínica e otimização de recursos hospitalares.
 \end{abstract-pt}
 
 \begin{abstract-en}
-This is an example of an abstract in English for a scientific article. The abstract should contain between 500 and 750 words and concisely describe the objective, methodology, results and conclusions of the work. This template uses the sbc2025 class from the Brazilian Computer Society for formatting scientific articles.
+Intensive Care Units (ICUs) represent high-complexity environments where early identification of patients at high risk of mortality is crucial for clinical decision-making. This work presents a comparative analysis of Machine Learning models for in-hospital mortality prediction using data collected during the first 24 hours of ICU admission. The study utilizes data from the MIMIC-IV database, processed through the MIT MIMIC Code Repository, resulting in an initial dataset of 73,181 admissions with 161 variables. After missing value analysis and feature selection based on completeness criteria (up to 10\% missing values), the final dataset consolidated 64,922 admissions with 56 predictor variables, including vital signs, arterial blood gas parameters, laboratory exams, Glasgow Coma Scale, SOFA score, renal replacement therapy, and urine output. Four classification algorithms were applied: Random Forest, LightGBM, Gaussian Naïve Bayes, and Decision Tree, using class balancing techniques (SMOTE and cost weighting) to address the natural data imbalance (80\% survival, 20\% mortality). Models were optimized through Randomized Search with 80/20 holdout split, evaluated by AUC-ROC, Recall, Precision, and F1-Score metrics, with special emphasis on Recall to minimize false negatives. Results demonstrate that Gaussian Naïve Bayes achieved the highest Recall (0.879), while LightGBM presented the best overall discrimination capability (AUC-ROC: 0.814). After threshold optimization to maximize sensitivity, Naïve Bayes reached 91.7\% Recall, demonstrating its potential for clinical alert systems. Variable importance analyses revealed that vital signs related to respiratory function, body temperature, and heart rate are the most relevant predictors. Results suggest that Machine Learning models can be effective for ICU mortality prediction, offering valuable tools for clinical decision support and hospital resource optimization.
 \end{abstract-en}
 
 \begin{pchaves}
-Aprendizado de Máquina, Template LaTeX, SBC, Formatação
+Predição de Mortalidade, Unidade de Terapia Intensiva, Machine Learning, Sinais Vitais, MIMIC-IV, Classificação Binária, Balanceamento de Classes
 \end{pchaves}
 
 \begin{keywords}
-Machine Learning, LaTeX Template, SBC, Formatting
+Mortality Prediction, Intensive Care Unit, Machine Learning, Vital Signs, MIMIC-IV, Binary Classification, Class Balancing
 \end{keywords}
 
 \begin{dates}
@@ -76,6 +80,7 @@ Machine Learning, LaTeX Template, SBC, Formatting
 \input{sections/discussao}
 \input{sections/conclusao}
 \input{sections/declaracoes}
+\input{sections/anexo_query}
 
 \bibliographystyle{styles/apalike-sol}
 \bibliography{bibliography/refs}

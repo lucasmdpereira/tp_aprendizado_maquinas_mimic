@@ -1,0 +1,228 @@
+\section{Anexo: Query SQL para Extração de Dados}
+\label{sec:anexo_query}
+
+A query SQL utilizada para extrair e consolidar os dados do MIMIC-IV é apresentada abaixo. Esta query combina múltiplas tabelas derivadas (\textit{first\_day}) do repositório MIMIC, incluindo sinais vitais, exames laboratoriais, gasometria, escala de Glasgow (GCS), terapia de substituição renal, escore SOFA e débito urinário.
+
+\begin{lstlisting}[language=SQL, basicstyle=\small\ttfamily, breaklines=true, frame=single]
+SELECT
+    fv.subject_id,
+    fv.stay_id,
+
+    p.gender,
+    p.anchor_age AS age,
+    p.anchor_year_group,
+    adm.race,
+
+    -- first_day_vitalsign (fv)
+    fv.heart_rate_min AS vitalsign_heart_rate_min,
+    fv.heart_rate_max AS vitalsign_heart_rate_max,
+    fv.heart_rate_mean AS vitalsign_heart_rate_mean,
+    fv.sbp_min AS vitalsign_sbp_min,
+    fv.sbp_max AS vitalsign_sbp_max,
+    fv.sbp_mean AS vitalsign_sbp_mean,
+    fv.dbp_min AS vitalsign_dbp_min,
+    fv.dbp_max AS vitalsign_dbp_max,
+    fv.dbp_mean AS vitalsign_dbp_mean,
+    fv.mbp_min AS vitalsign_mbp_min,
+    fv.mbp_max AS vitalsign_mbp_max,
+    fv.mbp_mean AS vitalsign_mbp_mean,
+    fv.resp_rate_min AS vitalsign_resp_rate_min,
+    fv.resp_rate_max AS vitalsign_resp_rate_max,
+    fv.resp_rate_mean AS vitalsign_resp_rate_mean,
+    fv.temperature_min AS vitalsign_temperature_min,
+    fv.temperature_max AS vitalsign_temperature_max,
+    fv.temperature_mean AS vitalsign_temperature_mean,
+    fv.spo2_min AS vitalsign_spo2_min,
+    fv.spo2_max AS vitalsign_spo2_max,
+    fv.spo2_mean AS vitalsign_spo2_mean,
+    fv.glucose_min AS vitalsign_glucose_min,
+    fv.glucose_max AS vitalsign_glucose_max,
+    fv.glucose_mean AS vitalsign_glucose_mean,
+    
+    -- first_day_bg (fbg) - Lactato, Saturação e Co-oximetria
+    fbg.lactate_min AS bg_lactate_min,
+    fbg.lactate_max AS bg_lactate_max,
+    fbg.ph_min AS bg_ph_min,
+    fbg.ph_max AS bg_ph_max,
+    fbg.so2_min AS bg_so2_min,
+    fbg.so2_max AS bg_so2_max,
+    fbg.po2_min AS bg_po2_min,
+    fbg.po2_max AS bg_po2_max,
+    fbg.pco2_min AS bg_pco2_min,
+    fbg.pco2_max AS bg_pco2_max,
+    fbg.aado2_min AS bg_aado2_min,
+    fbg.aado2_max AS bg_aado2_max,
+    fbg.pao2fio2ratio_min AS bg_pao2fio2ratio_min,
+    fbg.pao2fio2ratio_max AS bg_pao2fio2ratio_max,
+    fbg.baseexcess_min AS bg_baseexcess_min,
+    fbg.baseexcess_max AS bg_baseexcess_max,
+    fbg.bicarbonate_min AS bg_bicarbonate_min,
+    fbg.bicarbonate_max AS bg_bicarbonate_max,  
+    fbg.totalco2_min AS bg_totalco2_min,
+    fbg.totalco2_max AS bg_totalco2_max,
+    fbg.hematocrit_min AS bg_hematocrit_min,
+    fbg.hematocrit_max AS bg_hematocrit_max,
+    fbg.hemoglobin_min AS bg_hemoglobin_min,
+    fbg.hemoglobin_max AS bg_hemoglobin_max,
+    fbg.carboxyhemoglobin_min AS bg_carboxyhemoglobin_min,
+    fbg.carboxyhemoglobin_max AS bg_carboxyhemoglobin_max,
+    fbg.methemoglobin_min AS bg_methemoglobin_min,
+    fbg.methemoglobin_max AS bg_methemoglobin_max,
+    fbg.temperature_min AS bg_temperature_min,
+    fbg.temperature_max AS bg_temperature_max,
+    fbg.chloride_min AS bg_chloride_min,
+    fbg.chloride_max AS bg_chloride_max,
+    fbg.calcium_min AS bg_calcium_min,
+    fbg.calcium_max AS bg_calcium_max,
+    fbg.glucose_min AS bg_glucose_min,
+    fbg.glucose_max AS bg_glucose_max,
+    fbg.potassium_min AS bg_potassium_min,
+    fbg.potassium_max AS bg_potassium_max,
+    fbg.sodium_min AS bg_sodium_min,
+    fbg.sodium_max AS bg_sodium_max,
+    
+    -- first_day_gcs (fgcs)
+    fgcs.gcs_min AS gcs_min,
+    fgcs.gcs_motor AS gcs_motor,
+    fgcs.gcs_verbal AS gcs_verbal,
+    fgcs.gcs_eyes AS gcs_eyes,
+    fgcs.gcs_unable AS gcs_unable_flag,
+    
+    -- first_day_lab (fl) - Laboratoriais Chave
+    fl.albumin_max AS lab_albumin_max,
+    fl.albumin_min AS lab_albumin_min,
+    fl.alp_max AS lab_alp_max,
+    fl.alp_min AS lab_alp_min,
+    fl.alt_max AS lab_alt_max,
+    fl.alt_min AS lab_alt_min,
+    fl.amylase_max AS lab_amylase_max,
+    fl.amylase_min AS lab_amylase_min,
+    fl.aniongap_max AS lab_aniongap_max,
+    fl.aniongap_min AS lab_aniongap_min,
+    fl.ast_max AS lab_ast_max,
+    fl.ast_min AS lab_ast_min,
+    fl.bilirubin_direct_max AS lab_bilirubin_direct_max,
+    fl.bilirubin_direct_min AS lab_bilirubin_direct_min,
+    fl.bilirubin_indirect_max AS lab_bilirubin_indirect_max,
+    fl.bilirubin_indirect_min AS lab_bilirubin_indirect_min,
+    fl.bilirubin_total_max AS lab_bilirubin_total_max,
+    fl.bilirubin_total_min AS lab_bilirubin_total_min,
+    fl.bun_max AS lab_bun_max,
+    fl.bun_min AS lab_bun_min,
+    fl.ck_cpk_max AS lab_ck_cpk_max,
+    fl.ck_cpk_min AS lab_ck_cpk_min,
+    fl.ck_mb_max AS lab_ck_mb_max,
+    fl.ck_mb_min AS lab_ck_mb_min,
+    fl.creatinine_max AS lab_creatinine_max,
+    fl.creatinine_min AS lab_creatinine_min,
+    fl.ggt_max AS lab_ggt_max,
+    fl.ggt_min AS lab_ggt_min,
+    fl.globulin_max AS lab_globulin_max,
+    fl.globulin_min AS lab_globulin_min,
+    fl.ld_ldh_max AS lab_ld_ldh_max,
+    fl.ld_ldh_min AS lab_ld_ldh_min,
+    fl.total_protein_max AS lab_total_protein_max,
+    fl.total_protein_min AS lab_total_protein_min,
+    fl.d_dimer_max AS lab_d_dimer_max,
+    fl.d_dimer_min AS lab_d_dimer_min,
+    fl.fibrinogen_max AS lab_fibrinogen_max,
+    fl.fibrinogen_min AS lab_fibrinogen_min,
+    fl.inr_max AS lab_inr_max,
+    fl.inr_min AS lab_inr_min,
+    fl.pt_max AS lab_pt_max,
+    fl.pt_min AS lab_pt_min,
+    fl.ptt_max AS lab_ptt_max,
+    fl.ptt_min AS lab_ptt_min,
+    fl.thrombin_max AS lab_thrombin_max,
+    fl.thrombin_min AS lab_thrombin_min,
+    fl.wbc_max AS lab_wbc_max,
+    fl.wbc_min AS lab_wbc_min,
+    fl.platelets_max AS lab_platelets_max,
+    fl.platelets_min AS lab_platelets_min,
+    fl.hematocrit_max AS lab_hematocrit_max,
+    fl.hematocrit_min AS lab_hematocrit_min,
+    fl.hemoglobin_max AS lab_hemoglobin_max,
+    fl.hemoglobin_min AS lab_hemoglobin_min,
+    fl.abs_basophils_max AS lab_abs_basophils_max,
+    fl.abs_basophils_min AS lab_abs_basophils_min,
+    fl.abs_eosinophils_max AS lab_abs_eosinophils_max,
+    fl.abs_eosinophils_min AS lab_abs_eosinophils_min,
+    fl.abs_lymphocytes_max AS lab_abs_lymphocytes_max,
+    fl.abs_lymphocytes_min AS lab_abs_lymphocytes_min,
+    fl.abs_monocytes_max AS lab_abs_monocytes_max,
+    fl.abs_monocytes_min AS lab_abs_monocytes_min,
+    fl.abs_neutrophils_max AS lab_abs_neutrophils_max,
+    fl.abs_neutrophils_min AS lab_abs_neutrophils_min,
+    fl.atyps_max AS lab_atyps_max,
+    fl.atyps_min AS lab_atyps_min,
+    fl.bands_max AS lab_bands_max,
+    fl.bands_min AS lab_bands_min,
+    fl.imm_granulocytes_max AS lab_imm_granulocytes_max,
+    fl.imm_granulocytes_min AS lab_imm_granulocytes_min,
+    fl.metas_max AS lab_metas_max,
+    fl.metas_min AS lab_metas_min,
+    fl.nrbc_max AS lab_nrbc_max,
+    fl.nrbc_min AS lab_nrbc_min,
+    
+    -- first_day_rrt (frrt) - Terapia de Substituição Renal
+    frrt.dialysis_type AS rrt_dialysis_type,
+    frrt.dialysis_present AS rrt_dialysis_present,
+    frrt.dialysis_active AS rrt_dialysis_active,
+    
+    -- first_day_sofa (fsofa)
+    fsofa.sofa AS sofa_score_total,
+    fsofa.respiration AS sofa_respiration_score,
+    fsofa.coagulation AS sofa_coagulation_score,
+    fsofa.liver AS sofa_liver_score,
+    fsofa.cardiovascular AS sofa_cardiovascular_score,
+    fsofa.cns AS sofa_cns_score,
+    fsofa.renal AS sofa_renal_score,
+    
+    -- first_day_urine_output (fuo)
+    fuo.urineoutput AS fuo_urineoutput,
+    
+    adm.hospital_expire_flag
+
+FROM
+    mimiciv_derived.first_day_vitalsign AS fv
+LEFT JOIN
+    mimiciv_derived.first_day_bg AS fbg
+ON
+    fv.stay_id = fbg.stay_id
+LEFT JOIN
+    mimiciv_derived.first_day_gcs AS fgcs
+ON
+    fv.stay_id = fgcs.stay_id
+LEFT JOIN
+    mimiciv_derived.first_day_lab AS fl
+ON
+    fv.stay_id = fl.stay_id
+LEFT JOIN
+    mimiciv_derived.first_day_rrt AS frrt
+ON
+    fv.stay_id = frrt.stay_id
+LEFT JOIN
+    mimiciv_derived.first_day_sofa AS fsofa
+ON
+    fv.stay_id = fsofa.stay_id
+LEFT JOIN
+    mimiciv_derived.first_day_urine_output AS fuo
+ON
+    fv.stay_id = fuo.stay_id
+LEFT JOIN
+    mimiciv_icu.icustays AS icu
+ON
+    fv.stay_id = icu.stay_id
+LEFT JOIN
+    mimiciv_hosp.admissions AS adm
+ON
+    icu.hadm_id = adm.hadm_id
+LEFT JOIN
+    mimiciv_hosp.patients AS p
+ON
+    fv.subject_id = p.subject_id
+
+ORDER BY
+    fv.subject_id, icu.hadm_id, fv.stay_id;
+\end{lstlisting}
+

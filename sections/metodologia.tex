@@ -1,43 +1,65 @@
 \section{Metodologia}
 \label{sec:metodologia}
 
-A metodologia empregada neste trabalho está dividida em três fases principais, (1) extração e preparação dos dados, (2) análise e estratificação da base, e (3) desenvolvimento e avaliação dos modelos preditivos.
+A metodologia empregada neste trabalho está dividida em três fases principais: (1) extração e preparação dos dados, (2) análise e estratificação da base, e (3) desenvolvimento e avaliação dos modelos preditivos.
 
 \subsection{Extração e preparação dos dados}
 \label{sec:extracao}
 
-O conjunto de dados utilizado, denominado \textit{first\_day\_vitalsign.csv}, foi gerado a partir do banco de dados relacional \textit{MIMIC-IV} utilizando o Repositório de Códigos \textit{MIMIC} do \textit{MIT}. A extração foi realizada através dos \textit{scripts} localizados no diretório \texttt{.../concepts/first\_day/}\footnote{\url{https://github.com/MIT-LCP/mimic-code/tree/main/mimic-iv/concepts/first_day}} do repositório do MIT-LCP. Esses \textit{scripts} são responsáveis por processar as tabelas brutas de eventos (e.g., \texttt{chartevents}) e agregar as medições de sinais vitais. A consulta filtra todos os eventos relevantes nas primeiras 24 horas de cada internação (\texttt{stay\_id}) na UTI, calculando os valores mínimo, máximo e médio para cada parâmetro fisiológico. O resultado final é uma tabela consolidada para a pesquisa, que contém 73.182 internações com 30 parâmetros fisiológicos e demográficos.
+O conjunto de dados utilizado, denominado \textit{first\_day\_all.csv}, foi gerado a partir do banco de dados relacional \textit{MIMIC-IV} utilizando o Repositório de Códigos \textit{MIMIC} do \textit{MIT}. A extração foi realizada através de uma query SQL consolidada que combina múltiplas tabelas derivadas (\textit{first\_day}) do repositório MIT-LCP\footnote{\url{https://github.com/MIT-LCP/mimic-code/tree/main/mimic-iv/concepts/first_day}}, incluindo: \textit{first\_day\_vitalsign} (sinais vitais), \textit{first\_day\_bg} (gasometria arterial e parâmetros relacionados), \textit{first\_day\_gcs} (escala de coma de Glasgow), \textit{first\_day\_lab} (exames laboratoriais), \textit{first\_day\_rrt} (terapia de substituição renal), \textit{first\_day\_sofa} (escore SOFA) e \textit{first\_day\_urine\_output} (débito urinário). A query SQL completa utilizada está apresentada no Anexo (Seção~\ref{sec:anexo_query}). A consulta filtra todos os eventos relevantes nas primeiras 24 horas de cada internação (\texttt{stay\_id}) na UTI, calculando os valores mínimo, máximo e médio para cada parâmetro fisiológico e laboratorial. O resultado final é uma tabela consolidada para a pesquisa, que contém 64.922 internações com múltiplos parâmetros fisiológicos, demográficos, laboratoriais e escores clínicos.
 
 \subsubsection{Análise e estratificação da base}
 \label{sec:estratificacao}
 
-A análise exploratória e de estratificação do conjunto de dados foi feita com foco na coluna \texttt{hospital\_expire\_flag} (Mortalidade Intrahospitalar). Esse coluna é o desfecho de nossa aplicação.
+A análise exploratória e de estratificação do conjunto de dados foi feita com foco na coluna \texttt{hospital\_expire\_flag} (Mortalidade intra-hospitalar). Essa coluna é o desfecho de nossa aplicação.
 
-\begin{itemize}
-    \item \textbf{Variáveis de Interesse}: Foram consideradas variáveis demográficas (\texttt{age}, \texttt{gender}, \texttt{race}) e todos os sinais vitais do primeiro dia (\texttt{heart\_rate}, \texttt{sbp}, \texttt{dbp}, \texttt{mbp}, \texttt{resp\_rate}, \texttt{temperature}, \texttt{spo2}, \texttt{glucose}), cada um representado por três estatísticas de agregação (min, max, mean).
+Inicialmente, foi realizada uma análise exploratória detalhada do conjunto de dados para identificar os parâmetros mais frequentes e robustos, ou seja, aqueles com menor incidência de valores ausentes e maior presença entre os registros. O conjunto de dados inicial continha 73.181 internações com 161 variáveis. A análise de valores nulos revelou uma distribuição heterogênea de valores ausentes, com algumas variáveis apresentando mais de 99\% de valores faltantes (por exemplo, \texttt{lab\_thrombin\_max} e \texttt{lab\_thrombin\_min} com 99,82\% de valores nulos), enquanto outras apresentavam valores ausentes mínimos. Para garantir a integridade e qualidade dos dados no treinamento dos modelos, foi estabelecido um critério de seleção baseado no percentual de valores ausentes: foram priorizadas as variáveis com até 10\% de valores nulos, eliminando variáveis acima desse limiar. Este critério permitiu manter variáveis com alta completude. Como resultado, foram removidas 105 variáveis altamente incompletas (>10\% de valores nulos), mantendo 56 variáveis com alta qualidade. Em seguida, foram removidas todas as linhas com valores ausentes restantes nas variáveis selecionadas, resultando em um conjunto final de 64.922 internações com 56 variáveis preditoras. Esta estratégia reduziu o conjunto de dados original em 11,3\% de registros (de 73.181 para 64.922 internações), mas garantiu maior integridade dos dados utilizados no treinamento.
+
+A Figura~\ref{fig:analise_nulos} apresenta uma visualização detalhada dessa análise de valores ausentes. O gráfico (a) destaca as 5 variáveis com maior percentual de valores nulos, todas relacionadas a exames laboratoriais e gasometria, com mais de 99\% de valores faltantes. O gráfico (b) mostra a distribuição do percentual de valores nulos em todas as 161 variáveis, evidenciando uma concentração bimodal: muitas variáveis com altíssimo percentual de valores ausentes (>90\%) e outras com valores ausentes baixos ou nulos, com o limite de 10\% claramente demarcado pela linha vermelha tracejada. O gráfico (c) compara a quantidade de variáveis mantidas (56) versus removidas (105), demonstrando que aproximadamente 65\% das variáveis originais foram descartadas por excesso de valores ausentes. Por fim, o gráfico (d) apresenta a distribuição das 56 variáveis mantidas por categoria clínica, revelando que exames laboratoriais e sinais vitais representam as categorias mais representativas no conjunto final de features selecionadas.
+
+\begin{figure*}[!ht]
+    \centering
+    \includegraphics[width=\textwidth, keepaspectratio=true]{images/analise_valores_nulos.png}
+    \caption{Análise visual de valores ausentes no conjunto de dados. (a) Top 5 variáveis com maior percentual de valores nulos; (b) Distribuição do percentual de valores nulos por variável; (c) Classificação de variáveis mantidas vs removidas; (d) Distribuição de variáveis mantidas por categoria clínica.}
+    \label{fig:analise_nulos}
+\end{figure*}
+
+ As \textbf{features} selecionadas incluem: (1) \textbf{variáveis demográficas} -- idade (\texttt{age}), gênero (\texttt{gender}) e raça (\texttt{race}); (2) \textbf{sinais vitais do primeiro dia} (\textit{first\_day\_vitalsign}): frequência cardíaca (\texttt{heart\_rate}), pressão arterial sistólica (\texttt{sbp}), pressão arterial diastólica (\texttt{dbp}), pressão arterial média (\texttt{mbp}), frequência respiratória (\texttt{resp\_rate}), temperatura (\texttt{temperature}), saturação de oxigênio (\texttt{spo2}) e glicose (\texttt{glucose}), cada um representado por três estatísticas de agregação (mínimo, máximo, médio); (3) \textbf{parâmetros de gasometria arterial} (\textit{first\_day\_bg}): lactato, pH, saturação de oxigênio (\texttt{so2}), pressão parcial de oxigênio (\texttt{po2}), pressão parcial de dióxido de carbono (\texttt{pco2}), diferença alvéolo-arterial de oxigênio (\texttt{aado2}), razão PaO2/FiO2 (\texttt{pao2fio2ratio}), excesso de base, bicarbonato, CO2 total, hematócrito, hemoglobina, carboxihemoglobina, metahemoglobina, cloreto, cálcio, potássio e sódio, registrados como mínimo e máximo; (4) \textbf{escala de coma de Glasgow} (\textit{first\_day\_gcs}): GCS mínimo, componentes motor, verbal e ocular, além de flag de incapacidade; (5) \textbf{exames laboratoriais} (\textit{first\_day\_lab}): albumina, fosfatase alcalina, transaminases, amilase, ânion gap, bilirrubinas, nitrogênio ureico, creatinina, enzimas cardíacas, fatores de coagulação, hemograma completo e contagem diferencial de leucócitos, registrados como mínimo e máximo; (6) \textbf{terapia de substituição renal} (\textit{first\_day\_rrt}): tipo de diálise, presença e atividade de diálise; (7) \textbf{escore SOFA} (\textit{first\_day\_sofa}): escore total e componentes (respiração, coagulação, hepático, cardiovascular, sistema nervoso central, renal); (8) \textbf{débito urinário} (\textit{first\_day\_urine\_output}): débito urinário total das primeiras 24 horas.
+
+ Por fim, a análise de distribuição de classes revelou um desbalanceamento significativo, com cerca de 80\% dos pacientes sobrevivendo (classe 0) e 20\% indo a óbito (classe 1), exigindo a adoção de estratégias específicas de balanceamento para evitar viés dos modelos em favor da classe majoritária (sobrevivência).
+
+\textbf{Estratégia de Balanceamento de Classes}: Para abordar o desbalanceamento, foram utilizadas duas abordagens dependendo do modelo:
+
+\begin{enumerate}
+    \item \textbf{Oversampling (SMOTE)}: A técnica \textit{SMOTE} (\textit{Synthetic Minority Over-sampling Technique}) foi aplicada no conjunto de treinamento para gerar instâncias sintéticas da classe minoritária (Mortalidade, classe 1). Esta abordagem foi utilizada no modelo \textit{Naïve Bayes Gaussiano}, que não possui suporte nativo para ponderação de classes.
     
-    \item \textbf{Desbalanceamento de Classes}: A análise de estratificação revelou um desequilíbrio significativo, com aproximadamente 80\% dos pacientes sobrevivendo (classe 1) e 20\% evoluindo a óbito (classe 2). Esta razão de 4:1 exige a aplicação de técnicas específicas de balanceamento para evitar que os modelos preditivos sejam enviesados em favor da classe majoritária (sobrevivência).
-\end{itemize}
+    \item \textbf{Ponderação de Custos (Class Weight)}: Para modelos baseados em árvores (como \textit{Random Forest}, \textit{LightGBM} e \textit{Árvore de Decisão}), foi aplicada a penalização de custos através do parâmetro \texttt{class\_weight='balanced'} utilizando a proporção inversa da frequência das classes no conjunto de treinamento.
+\end{enumerate}
 
-\textbf{Balanceamento de Classes}: Para abordar o desbalanceamento, a técnica \textit{SMOTE} (\textit{Synthetic Minority Over-sampling Technique}) foi aplicada para gerar instâncias sintéticas da classe minoritária (mortalidade, classe 2), resultando em um conjunto de treinamento balanceado para os modelos.
+\textbf{Tratamento de Dados Categóricos e Numéricos}: As variáveis categóricas (\texttt{gender}, \texttt{race}, \texttt{age\_class}) foram transformadas em variáveis \textit{dummy} (\textit{one-hot encoding}) para serem utilizadas nos modelos. Já as variáveis numéricas foram normalizadas a fim de garantir que todas as \textit{features} tivessem a mesma escala, utilizando a técnica de \textit{Min-Max Scaling}.
 
 \subsection{Desenvolvimento e avaliação dos modelos preditivos}
 \label{sec:modelos}
 
-Para o problema de classificação binária de mortalidade, foram selecionados quatro algoritmos de \textit{Machine Learning}: \textit{Random Forest} (RF), \textit{XGBoost}, \textit{Naïve Bayes} e \textit{Árvore de Decisão}
+Para o problema de classificação binária de mortalidade, foram selecionados quatro algoritmos de \textit{Machine Learning}: \textit{Random Forest} (RF), \textit{LightGBM}, \textit{Naïve Bayes Gaussiano} e \textit{Árvore de Decisão}.
 
 \subsubsection{Modelos de Machine Learning Aplicados}
 \label{sec:algoritmos}
 
 \begin{itemize}
-    \item \textbf{\textit{Random Forest} (RF)}: Um modelo de \textit{ensemble} baseado em árvores de decisão. É robusto a \textit{overfitting} e eficaz para bases de dados com alta dimensionalidade, servindo como uma linha de base de alto desempenho.
+    \item {\textit{Random Forest} (RF)}: Um modelo de \textit{ensemble} baseado em árvores de decisão. É robusto a \textit{overfitting} e eficaz para bases de dados com alta dimensionalidade, servindo como uma linha de base de alto desempenho. Utiliza ponderação de custos para balanceamento.
     
-    \item \textbf{\textit{XGBoost}} (\textit{eXtreme Gradient Boosting}): Um algoritmo de \textit{boosting} amplamente reconhecido por sua precisão de ponta em problemas de classificação, sendo ideal para explorar a capacidade máxima de predição do \textit{dataset}.
+    \item \textbf{\textit{LightGBM}} (\textit{Light Gradient-Boosting Machine}): Um algoritmo de \textit{boosting} baseado em árvores de decisão extremamente eficiente e rápido, amplamente reconhecido por sua precisão de ponta. Utiliza o parâmetro \texttt{scale\_pos\_weight} nativo para lidar com o desbalanceamento.
     
-    \item \textbf{\textit{Naïve Bayes}}: Um classificador probabilístico simples baseado no Teorema de \textit{Bayes}. Sua eficiência computacional e suposições fortes (independência entre \textit{features}) o tornam um bom candidato para avaliar a importância das \textit{features} de forma isolada.
+    \item \textbf{\textit{Naïve Bayes Gaussiano}}: Um classificador probabilístico simples baseado no Teorema de \textit{Bayes} que assume a distribuição Gaussiana (\textit{Normal}) das \textit{features}. Sua eficiência computacional e suposições fortes (independência) o tornam um bom candidato para avaliar \textit{features} de forma isolada, sendo treinado no conjunto de dados balanceado por \textit{SMOTE}.
     
-    \item \textbf{\textit{Árvore de Decisão}} (\textit{Decision Tree}): Um modelo de interpretabilidade nativa que facilita a visualização das regras de decisão. É útil para identificar rapidamente os parâmetros fisiológicos mais relevantes.
+    \item \textbf{\textit{Árvore de Decisão}} (\textit{Decision Tree}): Um modelo de interpretabilidade nativa que facilita a visualização das regras de decisão. É útil para identificar rapidamente os parâmetros fisiológicos mais relevantes e utiliza \texttt{class\_weight='balanced'}.
 \end{itemize}
+
+\subsubsection{Otimização de Hiperparâmetros}
+\label{sec:otimizacao}
+
+O treinamento e a otimização dos modelos foram realizados utilizando \textit{Randomized Search} sobre 50 iterações com divisão holdout 80/20, onde 80\% dos dados foram utilizados para treinamento e 20\% para teste.
 
 \subsubsection{Métricas de Avaliação}
 \label{sec:metricas}
@@ -51,5 +73,5 @@ A avaliação do desempenho de cada modelo foi realizada utilizando métricas pa
     
     \item \textbf{Precisão} (\textit{Precision}): A proporção de pacientes preditos como falecidos que de fato faleceram.
     
-    \item \textbf{F1-Score}: A média harmônica entre Precisão e Recall, oferecendo uma métrica de equilíbrio entre as duas.
+    \item \textbf{F1-Score}: A média harmônica entre Precisão e Recall. Devido ao desbalanceamento de classes, o F1-Score da Classe Minoritária (\textit{Mortalidade}) foi utilizado como a métrica de pontuação (\textit{scoring}) primária na otimização de hiperparâmetros de todos os modelos avaliados.
 \end{itemize}
